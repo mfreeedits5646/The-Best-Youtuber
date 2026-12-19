@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Public non-PII game state and studio configuration for a creator in The Best YouTuber, powering cloud saves, studio visits, and Top 50 global leaderboards.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching the document ID."
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Public channel display name (1-30 chars, no PII)."
+        },
+        "subscribers": {
+          "type": "number",
+          "description": "Total subscriber count (0 to 100000000000)."
+        },
+        "cash": {
+          "type": "number",
+          "description": "Current ad revenue cash balance."
+        },
+        "lifetimeViews": {
+          "type": "number",
+          "description": "Cumulative video views earned."
+        },
+        "pendingViews": {
+          "type": "number",
+          "description": "Unedited recorded views waiting at the editing desk."
+        },
+        "totalUploads": {
+          "type": "number",
+          "description": "Total videos uploaded."
+        },
+        "uploadStreak": {
+          "type": "number",
+          "description": "Consecutive video uploads."
+        },
+        "highestSingleVideoViews": {
+          "type": "number",
+          "description": "Best single-upload view count."
+        },
+        "studioTier": {
+          "type": "number",
+          "description": "Studio tier: 0=Bedroom, 1=Garage, 2=Pro Loft, 3=Mega Mansion & Private Jet."
+        },
+        "cameraLevel": {
+          "type": "number",
+          "description": "Camera upgrade level (1-5)."
+        },
+        "micLevel": {
+          "type": "number",
+          "description": "Microphone upgrade level (0-5)."
+        },
+        "pcLevel": {
+          "type": "number",
+          "description": "Editing PC upgrade level (1-5)."
+        },
+        "lightingLevel": {
+          "type": "number",
+          "description": "Lighting upgrade level (0-5)."
+        },
+        "aiEditors": {
+          "type": "number",
+          "description": "Number of hired AI Video Editor bots (0-10)."
+        },
+        "autoRecordUnlocked": {
+          "type": "boolean",
+          "description": "Whether Auto-Record toggle is unlocked."
+        },
+        "autoEditUnlocked": {
+          "type": "boolean",
+          "description": "Whether Auto-Editor Bot is unlocked."
+        },
+        "autoRecordOn": {
+          "type": "boolean",
+          "description": "Active state of Auto-Record toggle."
+        },
+        "autoEditOn": {
+          "type": "boolean",
+          "description": "Active state of Auto-Edit toggle."
+        },
+        "rebirthCount": {
+          "type": "number",
+          "description": "Number of Network Expansions / Rebirths completed."
+        },
+        "collabCount": {
+          "type": "number",
+          "description": "Total player studio collabs recorded."
+        },
+        "likesReceived": {
+          "type": "number",
+          "description": "Total studio likes received from other players."
+        },
+        "claimedQuests": {
+          "type": "array",
+          "description": "Bounded list of claimed story quest IDs (max 40)."
+        },
+        "dailyKey": {
+          "type": "string",
+          "description": "UTC date key YYYY-MM-DD for rotating daily quests."
+        },
+        "dailyGamingUploads": {
+          "type": "number",
+          "description": "Daily gaming video uploads counter."
+        },
+        "dailyCashEarned": {
+          "type": "number",
+          "description": "Daily ad revenue cash collected counter."
+        },
+        "dailyStudiosLiked": {
+          "type": "number",
+          "description": "Daily friend studios liked counter."
+        },
+        "dailyClaimed": {
+          "type": "array",
+          "description": "Bounded list of claimed daily quest IDs for the current day (max 10)."
+        },
+        "selectedCategory": {
+          "type": "string",
+          "enum": ["GAMING", "VLOGS", "CHALLENGES", "TECH"],
+          "description": "Active video category."
+        },
+        "viralBoostUntilMs": {
+          "type": "number",
+          "description": "Epoch milliseconds until temporary 2x viral views boost expires."
+        },
+        "trendingEventUntilMs": {
+          "type": "number",
+          "description": "Epoch milliseconds until Trending #1 event boost expires."
+        },
+        "diamondCrownUnlocked": {
+          "type": "boolean",
+          "description": "Whether 1 Billion subscriber Diamond Crown is unlocked."
+        },
+        "avatarColorIndex": {
+          "type": "number",
+          "description": "Selected 3D creator outfit palette index (0-5)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last save timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "creatorName",
+        "subscribers",
+        "cash",
+        "lifetimeViews",
+        "pendingViews",
+        "totalUploads",
+        "uploadStreak",
+        "highestSingleVideoViews",
+        "studioTier",
+        "cameraLevel",
+        "micLevel",
+        "pcLevel",
+        "lightingLevel",
+        "aiEditors",
+        "autoRecordUnlocked",
+        "autoEditUnlocked",
+        "autoRecordOn",
+        "autoEditOn",
+        "rebirthCount",
+        "collabCount",
+        "likesReceived",
+        "claimedQuests",
+        "dailyKey",
+        "dailyGamingUploads",
+        "dailyCashEarned",
+        "dailyStudiosLiked",
+        "dailyClaimed",
+        "selectedCategory",
+        "viralBoostUntilMs",
+        "trendingEventUntilMs",
+        "diamondCrownUnlocked",
+        "avatarColorIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioLike": {
+      "title": "StudioLike",
+      "description": "Unique like record preventing duplicate likes on a creator's studio.",
+      "type": "object",
+      "properties": {
+        "likerUserId": {
+          "type": "string",
+          "description": "UID of the user who liked the studio."
+        },
+        "targetUserId": {
+          "type": "string",
+          "description": "UID of the studio owner being liked."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["likerUserId", "targetUserId", "createdAt"]
+    },
+    "CollabEvent": {
+      "title": "CollabEvent",
+      "description": "Record of a creator visiting another creator's studio to record a collab.",
+      "type": "object",
+      "properties": {
+        "guestUserId": {
+          "type": "string",
+          "description": "UID of the visiting creator."
+        },
+        "guestName": {
+          "type": "string",
+          "description": "Display handle of the visiting creator."
+        },
+        "hostUserId": {
+          "type": "string",
+          "description": "UID of the visited studio owner."
+        },
+        "hostName": {
+          "type": "string",
+          "description": "Display handle of the visited studio owner."
+        },
+        "viewsBonus": {
+          "type": "number",
+          "description": "Collab bonus views earned."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["guestUserId", "guestName", "hostUserId", "hostName", "viewsBonus", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Global server milestone announcement (Trending #1 or 1B Diamond Crown).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the creator who triggered the event."
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Display handle of the creator."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["TRENDING_1", "DIAMOND_CROWN_1B", "REBIRTH"],
+          "description": "Announcement category."
+        },
+        "subscribers": {
+          "type": "number",
+          "description": "Subscriber count at announcement time."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "creatorName", "kind", "subscribers", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/CreatorProfile" },
+      "description": "Public non-PII creator profile, studio state, and leaderboard stats."
+    },
+    "/profiles/{targetUserId}/likes/{likerUserId}": {
+      "schema": { "$ref": "#/entities/StudioLike" },
+      "description": "Per-liker studio like marker used for atomic likesReceived increment."
+    },
+    "/collabs/{collabId}": {
+      "schema": { "$ref": "#/entities/CollabEvent" },
+      "description": "Creator studio collaboration log scoped to guest or host."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Global server announcements feed for Trending #1 and 1B Diamond Crown."
+    }
+  }
+}

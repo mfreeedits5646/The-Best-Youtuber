@@ -1,0 +1,6 @@
+{
+  "name": "The Best YouTuber",
+  "description": "3D YouTuber simulator tycoon by JunkBoiz9505 Gaming Studio. Record, edit, upgrade your 3D studio, collect Play Buttons, complete quests, collab with creators, and climb the global Top 50 leaderboard to 1 Billion subscribers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

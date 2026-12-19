@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">The Best YouTuber</string>
+    <string name="studio_credit">JunkBoiz9505 Gaming Studio</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="tagline_subtitle">Build your 3D creator empire from bedroom phone to 1 Billion subscribers</string>
+    <string name="action_record">RECORD</string>
+    <string name="action_edit_upload">EDIT &amp; UPLOAD</string>
+    <string name="label_auto_record">Auto Rec</string>
+    <string name="label_auto_edit">Auto Edit</string>
+    <string name="label_upgrades">Shop</string>
+    <string name="label_quests">Quests</string>
+    <string name="label_leaderboard">Ranks</string>
+    <string name="label_profile">Studio</string>
+    <string name="label_sign_out">Sign Out</string>
+    <string name="label_back_to_studio">Back to My Studio</string>
+    <string name="label_like_studio">Like Studio</string>
+    <string name="label_liked">Liked</string>
+    <string name="label_record_collab">Record Collab</string>
+</resources>

@@ -1,0 +1,234 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(val, maxSize) {
+      return val is list && val.size() <= maxSize && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidCategory(cat) {
+      return cat in ['GAMING', 'VLOGS', 'CHALLENGES', 'TECH'];
+    }
+
+    function isValidAnnouncementKind(kind) {
+      return kind in ['TRENDING_1', 'DIAMOND_CROWN_1B', 'REBIRTH'];
+    }
+
+    // --- Validation Blueprints ---
+    function isValidCreatorProfile(data) {
+      return isValidId(data.userId) &&
+             isValidString(data.creatorName, 1, 30) &&
+             isBoundedInt(data.subscribers, 0, 100000000000) &&
+             isBoundedInt(data.cash, 0, 100000000000000) &&
+             isBoundedInt(data.lifetimeViews, 0, 100000000000000) &&
+             isBoundedInt(data.pendingViews, 0, 10000000000000) &&
+             isBoundedInt(data.totalUploads, 0, 10000000) &&
+             isBoundedInt(data.uploadStreak, 0, 10000000) &&
+             isBoundedInt(data.highestSingleVideoViews, 0, 10000000000000) &&
+             isBoundedInt(data.studioTier, 0, 3) &&
+             isBoundedInt(data.cameraLevel, 1, 5) &&
+             isBoundedInt(data.micLevel, 0, 5) &&
+             isBoundedInt(data.pcLevel, 1, 5) &&
+             isBoundedInt(data.lightingLevel, 0, 5) &&
+             isBoundedInt(data.aiEditors, 0, 10) &&
+             data.autoRecordUnlocked is bool &&
+             data.autoEditUnlocked is bool &&
+             data.autoRecordOn is bool &&
+             data.autoEditOn is bool &&
+             isBoundedInt(data.rebirthCount, 0, 1000) &&
+             isBoundedInt(data.collabCount, 0, 100000) &&
+             isBoundedInt(data.likesReceived, 0, 10000000) &&
+             isValidStringList(data.claimedQuests, 40) &&
+             isValidString(data.dailyKey, 8, 20) &&
+             isBoundedInt(data.dailyGamingUploads, 0, 100000) &&
+             isBoundedInt(data.dailyCashEarned, 0, 100000000000000) &&
+             isBoundedInt(data.dailyStudiosLiked, 0, 100000) &&
+             isValidStringList(data.dailyClaimed, 10) &&
+             isValidCategory(data.selectedCategory) &&
+             isBoundedInt(data.viralBoostUntilMs, 0, 9999999999999) &&
+             isBoundedInt(data.trendingEventUntilMs, 0, 9999999999999) &&
+             data.diamondCrownUnlocked is bool &&
+             isBoundedInt(data.avatarColorIndex, 0, 5) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidStudioLike(data, targetUserId, likerUserId) {
+      return isValidId(data.likerUserId) &&
+             isValidId(data.targetUserId) &&
+             data.likerUserId == likerUserId &&
+             data.targetUserId == targetUserId &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCollabEvent(data) {
+      return isValidId(data.guestUserId) &&
+             isValidId(data.hostUserId) &&
+             data.guestUserId != data.hostUserId &&
+             isValidString(data.guestName, 1, 30) &&
+             isValidString(data.hostName, 1, 30) &&
+             isBoundedInt(data.viewsBonus, 0, 100000000000) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidAnnouncement(data) {
+      return isValidId(data.userId) &&
+             isValidString(data.creatorName, 1, 30) &&
+             isValidAnnouncementKind(data.kind) &&
+             isBoundedInt(data.subscribers, 0, 100000000000) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function profileRequiredKeys() {
+      return [
+        'userId', 'creatorName', 'subscribers', 'cash', 'lifetimeViews',
+        'pendingViews', 'totalUploads', 'uploadStreak', 'highestSingleVideoViews',
+        'studioTier', 'cameraLevel', 'micLevel', 'pcLevel', 'lightingLevel',
+        'aiEditors', 'autoRecordUnlocked', 'autoEditUnlocked', 'autoRecordOn',
+        'autoEditOn', 'rebirthCount', 'collabCount', 'likesReceived',
+        'claimedQuests', 'dailyKey', 'dailyGamingUploads', 'dailyCashEarned',
+        'dailyStudiosLiked', 'dailyClaimed', 'selectedCategory',
+        'viralBoostUntilMs', 'trendingEventUntilMs', 'diamondCrownUnlocked',
+        'avatarColorIndex', 'createdAt', 'updatedAt'
+      ];
+    }
+
+    function profileOwnerMutableKeys() {
+      return [
+        'creatorName', 'subscribers', 'cash', 'lifetimeViews',
+        'pendingViews', 'totalUploads', 'uploadStreak', 'highestSingleVideoViews',
+        'studioTier', 'cameraLevel', 'micLevel', 'pcLevel', 'lightingLevel',
+        'aiEditors', 'autoRecordUnlocked', 'autoEditUnlocked', 'autoRecordOn',
+        'autoEditOn', 'rebirthCount', 'collabCount',
+        'claimedQuests', 'dailyKey', 'dailyGamingUploads', 'dailyCashEarned',
+        'dailyStudiosLiked', 'dailyClaimed', 'selectedCategory',
+        'viralBoostUntilMs', 'trendingEventUntilMs', 'diamondCrownUnlocked',
+        'avatarColorIndex', 'updatedAt'
+      ];
+    }
+
+    // --- Creator Profiles (public non-PII game stats for Top 50 leaderboards & studio visits) ---
+    match /profiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && request.query.limit != null && request.query.limit <= 50;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().likesReceived == 0 &&
+                       incoming().createdAt <= request.time &&
+                       incoming().keys().hasAll(profileRequiredKeys()) &&
+                       incoming().keys().hasOnly(profileRequiredKeys()) &&
+                       isValidCreatorProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidCreatorProfile(incoming()) && (
+                         // Tier 1: Profile owner saves game progress (likesReceived cannot be self-inflated)
+                         (
+                           request.auth.uid == userId &&
+                           incoming().userId == existing().userId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().likesReceived == existing().likesReceived &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(profileOwnerMutableKeys())
+                         ) ||
+                         // Tier 2: Another player atomically likes this studio (+1 likesReceived paired with StudioLike doc)
+                         (
+                           request.auth.uid != userId &&
+                           incoming().userId == existing().userId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().likesReceived == existing().likesReceived + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['likesReceived', 'updatedAt']) &&
+                           !exists(/databases/$(database)/documents/profiles/$(userId)/likes/$(request.auth.uid)) &&
+                           existsAfter(/databases/$(database)/documents/profiles/$(userId)/likes/$(request.auth.uid))
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      // Subcollection: unique likes per creator studio
+      match /likes/{likerUserId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(likerUserId) &&
+                      (request.auth.uid == likerUserId || request.auth.uid == userId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(likerUserId) &&
+                         request.auth.uid == likerUserId &&
+                         request.auth.uid != userId &&
+                         incoming().keys().hasAll(['likerUserId', 'targetUserId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['likerUserId', 'targetUserId', 'createdAt']) &&
+                         isValidStudioLike(incoming(), userId, likerUserId) &&
+                         exists(/databases/$(database)/documents/profiles/$(userId));
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // --- Collab Events ---
+    match /collabs/{collabId} {
+      allow get: if isSignedIn() && isValidId(collabId) &&
+                    (existing().guestUserId == request.auth.uid || existing().hostUserId == request.auth.uid);
+      allow list: if isSignedIn() &&
+                     (resource.data.guestUserId == request.auth.uid || resource.data.hostUserId == request.auth.uid);
+      allow create: if isSignedIn() &&
+                       isValidId(collabId) &&
+                       incoming().guestUserId == request.auth.uid &&
+                       incoming().keys().hasAll(['guestUserId', 'guestName', 'hostUserId', 'hostName', 'viewsBonus', 'createdAt']) &&
+                       incoming().keys().hasOnly(['guestUserId', 'guestName', 'hostUserId', 'hostName', 'viewsBonus', 'createdAt']) &&
+                       isValidCollabEvent(incoming()) &&
+                       exists(/databases/$(database)/documents/profiles/$(incoming().hostUserId));
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // --- Global Server Announcements (Trending #1, 1B Diamond Crown, Rebirth) ---
+    match /announcements/{announcementId} {
+      allow get: if isSignedIn() && isValidId(announcementId);
+      allow list: if isSignedIn() && request.query.limit != null && request.query.limit <= 20;
+      allow create: if isSignedIn() &&
+                       isValidId(announcementId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'creatorName', 'kind', 'subscribers', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'creatorName', 'kind', 'subscribers', 'createdAt']) &&
+                       isValidAnnouncement(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
